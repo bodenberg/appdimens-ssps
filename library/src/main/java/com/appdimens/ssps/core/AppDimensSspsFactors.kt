@@ -81,12 +81,10 @@ object AppDimensSspsFactors {
         val logNormalizedAr = ln(normalizedAr.toDouble()).toFloat()
 
         val pkg = context.packageName
-        val density = context.resources.displayMetrics.density
 
         arAdjustmentSw = computeAxisAdjustment(
             context.resources,
             config.smallestScreenWidthDp.toFloat(),
-            density,
             "_1ssp",
             pkg,
             logNormalizedAr,
@@ -94,7 +92,6 @@ object AppDimensSspsFactors {
         arAdjustmentW = computeAxisAdjustment(
             context.resources,
             config.screenWidthDp.toFloat(),
-            density,
             "_1wsp",
             pkg,
             logNormalizedAr,
@@ -102,7 +99,6 @@ object AppDimensSspsFactors {
         arAdjustmentH = computeAxisAdjustment(
             context.resources,
             config.screenHeightDp.toFloat(),
-            density,
             "_1hsp",
             pkg,
             logNormalizedAr,
@@ -112,16 +108,14 @@ object AppDimensSspsFactors {
     private fun computeAxisAdjustment(
         res: android.content.res.Resources,
         dimDp: Float,
-        density: Float,
         dimenOneName: String,
         pkg: String,
         logNormalizedAr: Float,
     ): Float {
-        if (density <= 0f) return 1f
         val id = DimenResourceIdCache.getOrResolve(res, pkg, dimenOneName)
         if (id == 0) return 1f
-        val oneUnitPx = kotlin.runCatching { res.getDimension(id) }.getOrElse { return 1f }
-        val bucketDp = oneUnitPx / density * DESIGN_BASE_DP
+        val oneUnit = kotlin.runCatching { res.sspResourceValue(id) }.getOrElse { return 1f }
+        val bucketDp = oneUnit * DESIGN_BASE_DP
         if (bucketDp <= 0f) return 1f
         val arMultiplier = 1f + (dimDp - DESIGN_BASE_DP) * (ADJUSTMENT_SCALE + SENSITIVITY_DEFAULT * logNormalizedAr)
         return arMultiplier * DESIGN_BASE_DP / bucketDp

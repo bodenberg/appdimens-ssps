@@ -84,6 +84,9 @@ android {
     testOptions {
         // The unit tests open the example screens with Robolectric, which needs the merged resources.
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
     buildFeatures {
         compose = true

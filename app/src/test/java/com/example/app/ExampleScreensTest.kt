@@ -1,5 +1,6 @@
 package com.example.app
 
+import android.util.TypedValue
 import android.widget.TextView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -74,9 +75,13 @@ class ExampleScreensTest {
     }
 
     @Test
+    @Config(fontScale = 1.5f)
     fun fontScale() {
-        RuntimeEnvironment.setFontScale(1.5f)
-        check(16 * 1.2 * 1.5, "ssp(16)")
+        val metrics = RuntimeEnvironment.getApplication().resources.displayMetrics
+        // Above 100 %, Android 14 and later enlarge small text more than large text.
+        val large = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16 * 1.2f, metrics)
+        assertTrue("The font scale is not applied: $large", large > 24)
+        check(large.toDouble(), "ssp(16)")
         check(16 * 1.2, "sem(16)")
     }
 
