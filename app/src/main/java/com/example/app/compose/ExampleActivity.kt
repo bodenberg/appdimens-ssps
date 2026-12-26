@@ -23,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -131,6 +133,21 @@ fun AppDimensSspExampleScreen() {
                 Spacer(Modifier.width(8.dp))
                 Text("⚡ Benchmark — Medir velocidade", fontWeight = FontWeight.Bold)
             }
+        }
+
+        // [EN] The same features from Kotlin and Java code, with XML layouts, and the window right now.
+        // [PT] Os mesmos recursos em código Kotlin e Java, com layouts XML, e a janela agora.
+        item {
+            val context = LocalContext.current
+            OutlinedButton(
+                onClick = { context.startActivity(Intent(context, com.example.app.kotlin.ExampleActivity::class.java)) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Kotlin + XML") }
+            OutlinedButton(
+                onClick = { context.startActivity(Intent(context, com.example.app.java.ExampleActivity::class.java)) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Java + XML") }
+            WindowText()
         }
 
         // [EN] ---------------------------------------------------------------
@@ -363,6 +380,21 @@ fun AppDimensSspExampleScreen() {
             )
         }
     }
+}
+
+/**
+ * [EN] The screen as the app sees it now. Rotate, split the window or change the system font size and it follows.
+ * [PT] A tela como o aplicativo a vê agora. Gire, divida a janela ou mude a fonte do sistema e ela acompanha.
+ */
+@Composable
+fun WindowText() {
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    Text(
+        "${configuration.screenWidthDp} × ${configuration.screenHeightDp} dp, " +
+            "smallest width ${configuration.smallestScreenWidthDp} dp, " +
+            "density ${density.density}, font scale ${density.fontScale}"
+    )
 }
 
 /**

@@ -43,6 +43,16 @@
             android:exported="false"
             android:theme="@style/Theme" />
 
+        <activity
+            android:name=".kotlin.ExampleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Views" />
+
+        <activity
+            android:name=".java.ExampleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Views" />
+
     </application>
 
 </manifest>
