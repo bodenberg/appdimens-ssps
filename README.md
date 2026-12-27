@@ -288,32 +288,35 @@ fun scaledSp(value: Int): Float {
 
 This has several issues:
 - **CPU Cost** — calculated on every call, wasted cycles
-- **Linear Scaling** — simple ratios produce values that are too large on tablets or too small on watches
+- **Mixed units** — `widthPixels` is in pixels and the base is in dp, so the result also depends on the screen density
 - **No Qualifier Awareness** — ignores Android's built-in resource qualifier system (`values-sw600dp`, etc.)
 
 ### The AppDimens Solution: Pre-Calculated + Qualifier-Aware
 
-AppDimens provides **thousands of `@dimen` resources** generated with **mathematically refined, non-linear scaling curves** tuned for each qualifier bucket:
+AppDimens provides **thousands of `@dimen` resources** calculated ahead of time, one set for each qualifier step:
 
 ```
 res/
-├── values/           → Base values (phones ~320-360dp)
-├── values-sw360dp/   → Standard phones
-├── values-sw600dp/   → 7" tablets
-├── values-sw720dp/   → 10" tablets
-├── values-h600dp/    → Height-based qualifiers
-├── values-w600dp/    → Width-based qualifiers
-└── ...               → 350+ qualifier directories
+├── values/           → Reference: a 300dp-wide window, `_16ssp` = 16
+├── values-sw360dp/   → Phones, `_16ssp` = 19.2
+├── values-sw600dp/   → 7" tablets, `_16ssp` = 32
+├── values-sw720dp/   → 10" tablets, `_16ssp` = 38.4
+├── values-sw1080dp/  → TVs and large screens, `_16ssp` = 57.6
+├── values-hNdp/      → The same steps for the window height (`_16hsp`)
+├── values-wNdp/      → The same steps for the window width (`_16wsp`)
+└── ...               → 358 directories for each of sw, h and w
 ```
 
-Each value is **pre-calculated** to produce dimensions tuned specifically for that screen category.
+Each value is `token × N / 300`, where `N` is the size in the directory name: the same linear formula as `sdp` in every AppDimens library. The steps are at most 15dp apart, and Android picks the largest one that is not greater than the window, so a value is never larger than the exact result and stays within one step of it.
+
+For curves that grow more slowly on large screens (auto, power, logarithmic, fluid and others), use [`appdimens-dynamic`](https://github.com/bodenberg/appdimens-dynamic).
 
 ---
 
 ## ⚡ Performance
 
-### XML: Zero Cost
-All `@dimen/_16ssp` resources are **resolved statically at build time**. No runtime overhead.
+### XML
+The values are calculated before the build. At runtime Android only selects the resource for the window, at the same cost as any other `@dimen`.
 
 ### Compose: Near-Zero Cost
 The `.ssp`, `.hsp`, `.wsp` extensions use:
@@ -376,7 +379,7 @@ Range: **1 to 600** for all qualifiers.
 3. **Hybrid Integration** — Works identically in XML, Compose, and Kotlin/Java code.
 4. **Device-Aware** — Built-in detection for TV, Car, Watch, and Foldables.
 5. **Accessibility Friendly** — Choose between standard `.ssp` or restricted `.sem`.
-6. **Zero Performance Impact** — Values resolved via Android's native resource system.
+6. **Low Runtime Cost** — Values are calculated before the build and looked up by Android's native resource system.
 
 ![Extra demonstration](IMAGES/image.png)
 
@@ -406,8 +409,12 @@ Same token names and the same math on every platform — [hub](https://github.co
 | Qt 5/6 — QML, Widgets | [appdimens-qt](https://github.com/bodenberg/appdimens-qt) | `AppDimens.sdp(16)` · `16_sdp` |
 | GTK 3/4 and portable C99 | [appdimens-gtk](https://github.com/bodenberg/appdimens-gtk) | `16sdp` (CSS) · `ad_sdp(&m, 16)` |
 | LVGL 8/9 — MCUs, embedded Linux | [appdimens-lvgl](https://github.com/bodenberg/appdimens-lvgl) | `lv_ad_sdp(16)` |
-| Roku — BrightScript / SceneGraph | [appdimens-roku](https://github.com/bodenberg/appdimens-roku) | `ad.sdp(16)` |
+| Roku — BrightScript / SceneGraph | [appdimens-roku](https://github.com/bodenberg/appdimens-roku) | `sdp(16)` · `ad.sdp(16)` |
 | Python — Tkinter, Qt, Kivy, pygame, Blender | [appdimens-py](https://github.com/bodenberg/appdimens-py) | `ad.sdp(16)` |
+| PHP — Laravel, Symfony, WordPress | [appdimens-php](https://github.com/bodenberg/appdimens-php) | `$d->sdp(16)` · `16sdp` |
+| Rust — egui, iced, Slint, Bevy, embedded | [appdimens-rust](https://github.com/bodenberg/appdimens-rust) | `d.sdp(16.0)` |
+| HarmonyOS — ArkTS, ArkUI | [appdimens-harmonyos](https://github.com/bodenberg/appdimens-harmonyos) | `sdp(16)` |
+| Go — Fyne, Gio, Ebitengine | [appdimens-go](https://github.com/bodenberg/appdimens-go) | `d.Sdp(16)` |
 | Games — Unity, Unreal, Godot, C/C++, .NET, Android | [appdimens-games](https://github.com/bodenberg/appdimens-games) | `64f.ASdp()` · `AppDimens.asdp(64)` · `appdimens::asdp(64)` |
 
 <!-- appdimens-family:end -->
