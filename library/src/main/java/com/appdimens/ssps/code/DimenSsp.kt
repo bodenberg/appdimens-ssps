@@ -35,6 +35,7 @@ import com.appdimens.ssps.common.Orientation
 import com.appdimens.ssps.common.UiModeType
 import com.appdimens.ssps.core.AppDimensSspsFactors
 import com.appdimens.ssps.core.DimenResourceIdCache
+import com.appdimens.ssps.core.sspResourceValue
 import kotlin.math.abs
 
 /**
@@ -90,17 +91,17 @@ object DimenSsp {
         val metrics = context.resources.displayMetrics
 
         // Missing resource: fall back to an unscaled Sp value.
-        val dpValue = if (resourceId != 0) {
-            context.resources.getDimension(resourceId) / metrics.density
+        val spValue = if (resourceId != 0) {
+            context.resources.sspResourceValue(resourceId)
         } else {
             value.toFloat()
         }
 
         val baseSpPx = if (fontScale) {
-            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, dpValue, metrics)
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, spValue, metrics)
         } else {
             // Ignore system font scale.
-            dpValue * metrics.density
+            spValue * metrics.density
         }
         if (!applyAspectRatio) return baseSpPx
         AppDimensSspsFactors.ensureUpToDate(context)

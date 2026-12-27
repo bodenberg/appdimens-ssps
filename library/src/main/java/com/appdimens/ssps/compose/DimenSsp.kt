@@ -27,12 +27,15 @@ package com.appdimens.ssps.compose
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.appdimens.ssps.common.DpQualifier
 import com.appdimens.ssps.common.Inverter
+import com.appdimens.ssps.core.sspResourceValue
 
 /**
  * EN
@@ -872,19 +875,22 @@ fun Int.toDynamicScaledSp(
     val actualQualifier = rememberEffectiveQualifier(qualifier, inverter)
     val dimenResourceId = rememberSspResourceId(actualQualifier, this)
 
-    var dpValue =
-        if (dimenResourceId != 0) dimensionResource(id = dimenResourceId).value
+    // Reading the configuration makes the text follow rotation and resizing.
+    LocalConfiguration.current
+    var spValue =
+        if (dimenResourceId != 0) LocalContext.current.resources.sspResourceValue(dimenResourceId)
         else this.toFloat()
 
     if (applyAspectRatio) {
-        dpValue *= rememberAspectRatioAdjustment(actualQualifier)
+        spValue *= rememberAspectRatioAdjustment(actualQualifier)
     }
 
     return if (fontScale) {
-        dpValue.sp
+        spValue.sp
     } else {
-        // Strip system font scale (subscribes to LocalDensity only here).
-        (dpValue / LocalDensity.current.fontScale).sp
+        // The sp that the system font scale turns back into this size, also where it is not linear
+        // (Android 14 and later).
+        with(LocalDensity.current) { spValue.dp.toSp() }
     }
 }
 

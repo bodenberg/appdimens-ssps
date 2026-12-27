@@ -172,5 +172,16 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Every call of the Kotlin and Java screens, with its value on this device. -->
+        <TextView
+            android:id="@+id/results"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFFFFF"
+            android:padding="16dp"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#212529"
+            android:textIsSelectable="true"/>
+
     </LinearLayout>
 </ScrollView>

@@ -86,7 +86,7 @@ val widthToHeight = 50.wspLh
 
 **Aspect-ratio aware (`sspa`, `hspa`, `wspa`, `sema`, `hema`, `wema`):** Applies an aspect-ratio adjustment on top of the XML-resolved `@dimen` value. Examples: **`16.sspa`**, **`32.hspa`**, **`16.sema`** (Compose) and **`DimenSsp.sspa(ctx, 16)`** (code). The `*ia` aliases (`sspia`, `hemia`, …) match the corresponding `*a` APIs. Factors update when **`(smallestScreenWidthDp, screenWidthDp, screenHeightDp, densityDpi)`** change. Optional prefetch: **`DimenSsp.warmupSspsFactors(context)`**.
 
-**Sample app:** the **`app`** module compares **`ssp` / `hsp` / `wsp` / `sem`** with **`sspa` / `hspa` / `wspa` / `sema`** in Compose (`com.example.app.compose.ExampleActivity`). Kotlin and Java samples call **`DimenSsp.warmupSspsFactors`**. Instrumented coverage: **`AppDimensSspsAspectRatioInstrumentedTest`**.
+**Sample app:** the **`app`** module compares **`ssp` / `hsp` / `wsp` / `sem`** with **`sspa` / `hspa` / `wspa` / `sema`** in Compose (`com.example.app.compose.ExampleActivity`). Buttons on that screen open the Kotlin and Java samples, which use XML layouts and show every value on the device. **`ExampleScreensTest`** opens the three screens on a phone, in landscape and on a tablet, and checks the values. Instrumented coverage: **`AppDimensSspsAspectRatioInstrumentedTest`**.
 
 **Facilitators — Quick Conditional Overrides:**
 ```kotlin
