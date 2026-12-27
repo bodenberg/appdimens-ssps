@@ -1,0 +1,33 @@
+// The Android build and test tools (Android Gradle plugin, lint, emulator test runner) bring old copies of these
+// packages. This raises them, only inside this build, to versions without known vulnerabilities. Nothing here reaches
+// the published libraries, which depend on none of them. Remove a line when the tools bring a newer version themselves.
+def patched = [
+    'io.netty'                            : '4.1.142.Final',
+    'org.bouncycastle'                    : '1.86',
+    'com.google.guava:guava'              : '33.8.0-jre',
+    'org.bitbucket.b_c:jose4j'            : '0.9.6',
+    'org.jdom:jdom2'                      : '2.0.6.1',
+    'org.apache.httpcomponents:httpclient': '4.5.14',
+    'org.apache.commons:commons-lang3'    : '3.18.0',
+]
+// 4.1.9 < 4.1.10: compares the numbers, not the text.
+def older = { String a, String b ->
+    def x = a.findAll(/\d+/)*.toInteger(), y = b.findAll(/\d+/)*.toInteger()
+    for (i in 0..<Math.min(x.size(), y.size())) if (x[i] != y[i]) return x[i] < y[i]
+    x.size() < y.size()
+}
+def raise = { configuration ->
+    configuration.resolutionStrategy.eachDependency { d ->
+        def version = patched["${d.requested.group}:${d.requested.name}".toString()] ?: patched[d.requested.group]
+        def asked = d.requested.version
+        // Guava also has an -android edition, for apps: that one is left alone.
+        if (version && asked && !asked.endsWith('-android') && older(asked, version)) {
+            d.useVersion(version)
+            d.because('patched version of a build tool dependency')
+        }
+    }
+}
+allprojects {
+    buildscript.configurations.configureEach(raise)
+    configurations.configureEach(raise)
+}
