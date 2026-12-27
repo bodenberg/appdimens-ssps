@@ -11,7 +11,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.bodenberg:appdimens-ssps:3.2.0")
+    implementation("io.github.bodenberg:appdimens-ssps:3.3.0")
 }
 ```
 
@@ -251,6 +251,15 @@ float result = scaled.ssp(context);
   <img src="IMAGES/screenshot.png" alt="Layout example" width="25%" />
 </p>
 <br/>
+
+---
+
+## ✨ What's New in Version 3.3.0
+
+| Feature | Description |
+|---------|-------------|
+| **Font scale applied once** | Some text sizes multiplied the font scale of the user twice, so large text came out too large. If you corrected this in your app, remove the correction |
+| **Example app** | Kotlin and Java screens for every feature |
 
 ---
 
